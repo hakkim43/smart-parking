@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Parking Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .vehicle-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .vehicle-section h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .vehicle-icon {
+            font-size: 1.5em;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-size: 0.95em;
+        }
+
+        .stats-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .stats-value {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .availability {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .unavailable {
+            color: #e74c3c;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-book {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-book:hover {
+            background: #229954;
+            transform: scale(1.05);
+        }
+
+        .btn-release {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-release:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        .btn-primary:hover {
+            background: #764ba2;
+        }
+
+        .ai-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .ai-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .query-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .query-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95em;
+            transition: border-color 0.3s ease;
+        }
+
+        .query-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-submit {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+        }
+
+        .response-box {
+            background: #f8f9ff;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            padding: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #333;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .info-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .info-box .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #764ba2;
+            margin: 10px 0;
+        }
+
+        .info-box .label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .history-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .history-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-car {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-bike {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .badge-cycle {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .badge-parked {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .badge-exited {
+            background: #ffccbc;
+            color: #d84315;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        .message-box {
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .message-box.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message-box.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🅿️ Vehicle Parking Management</h1>
+            <p>Real-time parking availability with AI assistance</p>
+        </header>
+
+        <!-- Summary Stats -->
+        <div class="info-grid">
+            <div class="info-box">
+                <h3>🚗 Total Spaces</h3>
+                <div class="number" id="totalSpaces">100</div>
+                <div class="label">Capacity</div>
+            </div>
+            <div class="info-box">
+                <h3>✅ Available</h3>
+                <div class="number" id="availableSpaces">100</div>
+                <div class="label">Free Spots</div>
+            </div>
+            <div class="info-box">
+                <h3>📊 Utilization</h3>
+                <div class="number" id="utilizationRate">0%</div>
+                <div class="label">Current Usage</div>
+            </div>
+        </div>
+
+        <!-- Vehicle Categories -->
+        <div class="main-grid">
+            <!-- Parking Availability -->
+            <div class="card">
+                <h2>📍 Parking Availability</h2>
+
+                <!-- Cars -->
+                <div class="vehicle-section">
+                    <h3><span class="vehicle-icon">🚗</span> Cars</h3>
+                    <div class="stats-row">
+                        <span class="stats-label">Capacity:</span>
+                        <span class="stats-value">50 spaces</span>
+                    </div>
+                    <div class="stats-row">
+                        <span class="stats-label">Available:</span>
+                        <span class="stats-value availability" id="carAvailable">50</span>
+                    </div>
+                    <div class="stats-row">
+                        <span class="stats-label">Occupied:</span>
+                        <span class="stats-value unavailable" id="carOccupied">0</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="carProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-book" onclick="bookParking('car')">Book Car Space</button>
+                        <button class="btn-primary" onclick="checkAvailability('car')">Check Details</button>
+                    </div>
+                </div>
+
+                <!-- Bikes -->
+                <div class="vehicle-section">
+                    <h3><span class="vehicle-icon">🏍️</span> Bikes</h3>
+                    <div class="stats-row">
+                        <span class="stats-label">Capacity:</span>
+                        <span class="stats-value">40 spaces</span>
+                    </div>
+                    <div class="stats-row">
+                        <span class="stats-label">Available:</span>
+                        <span class="stats-value availability" id="bikeAvailable">40</span>
+                    </div>
+                    <div class="stats-row">
+                        <span class="stats-label">Occupied:</span>
+                        <span class="stats-value unavailable" id="bikeOccupied">0</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="bikeProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-book" onclick="bookParking('bike')">Book Bike Space</button>
+                        <button class="btn-primary" onclick="checkAvailability('bike')">Check Details</button>
+                    </div>
+                </div>
+
+                <!-- Cycles -->
+                <div class="vehicle-section">
+                    <h3><span class="vehicle-icon">🚲</span> Cycles</h3>
+                    <div class="stats-row">
+                        <span class="stats-label">Capacity:</span>
+                        <span class="stats-value">10 spaces</span>
+                    </div>
+                    <div class="stats-row">
+                        <span class="stats-label">Available:</span>
+                        <span class="stats-value availability" id="cycleAvailable">10</span>
+                    </div>
+                    <div class="stats-row">
+                        <span class="stats-label">Occupied:</span>
+                        <span class="stats-value unavailable" id="cycleOccupied">0</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="cycleProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-book" onclick="bookParking('cycle')">Book Cycle Space</button>
+                        <button class="btn-primary" onclick="checkAvailability('cycle')">Check Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <h2>⚡ Quick Actions</h2>
+
+                <div class="vehicle-section">
+                    <h3>Booking & Release</h3>
+                    <label style="display: block; margin: 10px 0; color: #333;">Vehicle Number (Optional)</label>
+                    <input type="text" id="vehicleNumber" placeholder="e.g., MH-01-AB-1234" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 10px;">
+                    
+                    <label style="display: block; margin: 10px 0; color: #333;">Record ID for Release</label>
+                    <input type="text" id="recordId" placeholder="Paste your record ID" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 10px;">
+                    
+                    <button class="btn-release" onclick="releaseParking()" style="width: 100%; margin-bottom: 10px;">Release Space</button>
+                </div>
+
+                <div class="vehicle-section">
+                    <h3>Refresh Data</h3>
+                    <button class="btn-primary" onclick="refreshStats()" style="width: 100%;">🔄 Refresh Statistics</button>
+                </div>
+
+                <div id="messageBox" class="message-box"></div>
+            </div>
+        </div>
+
+        <!-- AI Assistant -->
+        <div class="ai-section">
+            <h2>🤖 AI Parking Assistant (LangChain + RAG + Multi-Agent)</h2>
+            <div class="query-input-group">
+                <input type="text" id="aiQuery" class="query-input" placeholder="Ask me anything about parking... e.g., 'How many bike spaces are free?' or 'I want to park a car'">
+                <button class="btn-submit" onclick="sendQuery()">Send</button>
+            </div>
+            <div class="loading" id="loadingIndicator">🔄 Processing your query...</div>
+            <div class="response-box" id="responseBox"></div>
+        </div>
+
+        <!-- Parking History -->
+        <div class="history-section">
+            <h2>📋 Recent Parking Activity</h2>
+            <div id="historyContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshStats();
+            loadHistory();
+            setInterval(refreshStats, 30000); // Auto-refresh every 30 seconds
+            setInterval(loadHistory, 60000); // Auto-refresh history every 60 seconds
+        });
+
+        async function refreshStats() {
+            try {
+                const response = await fetch(`${API_BASE}/parking/stats`);
+                const data = await response.json();
+
+                // Update summary
+                document.getElementById('totalSpaces').textContent = data.summary.total;
+                document.getElementById('availableSpaces').textContent = data.summary.available;
+                document.getElementById('utilizationRate').textContent = data.summary.utilizationRate + '%';
+
+                // Update vehicle sections
+                data.summary.byType?.forEach(stat => {
+                    const type = stat.vehicle_type.toLowerCase();
+                    const occupied = stat.occupied || 0;
+                    const total = stat.total_spaces || 1;
+                    const available = stat.available || 0;
+                    const percentage = ((occupied / total) * 100).toFixed(0);
+
+                    document.getElementById(`${type}Available`).textContent = available;
+                    document.getElementById(`${type}Occupied`).textContent = occupied;
+                    document.getElementById(`${type}Progress`).style.width = percentage + '%';
+                });
+            } catch (error) {
+                console.error('Error refreshing stats:', error);
+            }
+        }
+
+        async function bookParking(vehicleType) {
+            try {
+                const vehicleNumber = document.getElementById('vehicleNumber').value || null;
+                
+                const response = await fetch(`${API_BASE}/parking/book`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ vehicleType, vehicleNumber })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage(`✅ ${data.booking.message}`, 'success');
+                    document.getElementById('vehicleNumber').value = '';
+                    refreshStats();
+                } else {
+                    showMessage(`❌ ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage(`❌ Booking failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function releaseParking() {
+            try {
+                const recordId = document.getElementById('recordId').value;
+                
+                if (!recordId) {
+                    showMessage('❌ Please enter a record ID', 'error');
+                    return;
+                }
+
+                const response = await fetch(`${API_BASE}/parking/release`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ recordId })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage(`✅ ${data.message}`, 'success');
+                    document.getElementById('recordId').value = '';
+                    refreshStats();
+                } else {
+                    showMessage(`❌ ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage(`❌ Release failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function checkAvailability(vehicleType) {
+            try {
+                const response = await fetch(`${API_BASE}/parking/available/${vehicleType}`);
+                const data = await response.json();
+                
+                showMessage(`✅ ${data.count} ${vehicleType} spaces available`, 'success');
+            } catch (error) {
+                showMessage(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function sendQuery() {
+            const query = document.getElementById('aiQuery').value.trim();
+            
+            if (!query) {
+                showMessage('❌ Please enter a query', 'error');
+                return;
+            }
+
+            try {
+                document.getElementById('loadingIndicator').classList.add('active');
+                document.getElementById('responseBox').textContent = '';
+
+                const response = await fetch(`${API_BASE}/agent/query`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+
+                const data = await response.json();
+                document.getElementById('loadingIndicator').classList.remove('active');
+
+                if (data.error) {
+                    document.getElementById('responseBox').textContent = `Error: ${data.error}\n\n${data.details || ''}`;
+                } else {
+                    document.getElementById('responseBox').textContent = data.message || JSON.stringify(data, null, 2);
+                }
+
+                document.getElementById('aiQuery').value = '';
+            } catch (error) {
+                document.getElementById('loadingIndicator').classList.remove('active');
+                document.getElementById('responseBox').textContent = `Error: ${error.message}`;
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const response = await fetch(`${API_BASE}/parking/history`);
+                const history = await response.json();
+
+                const container = document.getElementById('historyContainer');
+                
+                if (history.length === 0) {
+                    container.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">No parking activity yet</p>';
+                    return;
+                }
+
+                let html = '';
+                history.slice(0, 10).forEach(item => {
+                    const status = item.status === 'parked' ? 'badge-parked' : 'badge-exited';
+                    const type = `badge-${item.vehicle_type}`;
+                    const time = new Date(item.entry_time).toLocaleString();
+                    
+                    html += `
+                        <div class="history-item">
+                            <div>
+                                <span class="badge ${type}">${item.vehicle_type.toUpperCase()}</span>
+                                <span class="badge ${status}">${item.status.toUpperCase()}</span>
+                                <span style="margin-left: 10px; color: #666; font-size: 0.9em;">${time}</span>
+                            </div>
+                            <span style="font-family: monospace; color: #999; font-size: 0.85em;">${item.id.substring(0, 8)}...</span>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        function showMessage(message, type) {
+            const box = document.getElementById('messageBox');
+            box.textContent = message;
+            box.className = `message-box ${type}`;
+            setTimeout(() => {
+                box.className = 'message-box';
+            }, 5000);
+        }
+
+        // Allow Enter key to send query
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('aiQuery').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendQuery();
+            });
+        });
+    </script>
+</body>
+</html>
